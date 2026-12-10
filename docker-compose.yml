@@ -1,0 +1,16 @@
+# docker compose up -d   ->  http://127.0.0.1:8765
+services:
+  fengxiang:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"     # dashboard has no login: keep it on localhost unless you add your own auth
+    volumes:
+      - ./data:/data
+      # optional: your own config (create it with `python -m fengxiang init` or copy config.example.yaml)
+      # - ./config.yaml:/app/config.yaml:ro
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - FENGXIANG_TIMEZONE=Asia/Shanghai   # display + daily brief time

@@ -1,0 +1,120 @@
+# 风向台 Fengxiang configuration
+# Copy to config.yaml (or run `python -m fengxiang init`). Every key is optional:
+# anything you delete falls back to the built-in default shown here.
+# Secrets (API keys) belong in .env, not in this file.
+
+# Where the SQLite database and AI briefs are stored (relative paths are relative to this file).
+data_dir: ./data
+
+# Timezone for display and for the daily brief schedule. Empty = this computer's local time.
+# Examples: Asia/Shanghai, America/New_York   (Windows may need `pip install tzdata`)
+timezone: ""
+
+# Chart history older than this is deleted. 0 = keep forever (roughly 20-30 MB per day with everything on).
+retention_days: 14
+
+network:
+  # Proxy for every request, e.g. http://127.0.0.1:7890. Empty = direct (or HTTPS_PROXY env, see below).
+  proxy: ""
+  # Proxy only for overseas sources (Google, X, YouTube, Wikipedia, HN, news RSS) and cloud LLM APIs.
+  # Typical setup in mainland China: leave `proxy` empty and put your proxy here.
+  proxy_overseas: ""
+  # Use HTTPS_PROXY / HTTP_PROXY / NO_PROXY from the environment when both values above are empty.
+  use_env_proxy: true
+  timeout: 25
+
+sources:
+  # Groups switched on. Remove a group to stop collecting it.
+  #   cn_topic       8 trending-search charts: Douyin, Weibo, Bilibili, Kuaishou, Baidu, Toutiao, Zhihu, Tencent News
+  #   cn_video       19 Bilibili video charts (popular, top 100, originals, rookies, 15 zones)
+  #   cn_music       6 music charts: Douyin hot songs, QQ Music, Kugou
+  #                  (+3 NetEase charts, off by default because they often time out behind proxies:
+  #                   enable: [netease_up, netease_new, netease_hot])
+  #   global_trends  8 overseas trend lists: Google Trends US/UK/JP, X trends US/JP, YouTube music, Wikipedia, Hacker News
+  #   global_media   12 news headline feeds: BBC, NYT, Al Jazeera, Bloomberg, Nikkei Asia, NPR, DW, France 24, ...
+  groups: [cn_topic, cn_video, cn_music, global_trends, global_media]
+  # Switch single sources on/off by key (`python -m fengxiang sources` lists all keys).
+  enable: []             # e.g. [netease_up]
+  disable: []            # e.g. [kugou_top, wapo]
+  # Per-source interval in seconds (defaults: topic charts 600, video/music 1800-3600, overseas 900-3600).
+  intervals: {}          # e.g. {weibo_hot: 900, bili_popular: 3600}
+  # Hard floor: nothing is fetched more often than this. Please be gentle with these sites.
+  min_interval: 300
+  # Keep re-measuring Bilibili chart videos (plays/likes) for 14 days after they leave the chart.
+  follow_bilibili: true
+
+watch:
+  # Keywords you care about. They are highlighted on every chart, searched on Bilibili
+  # every `interval_hours`, and given extra weight in the AI brief.
+  keywords: []           # e.g. [AI动画, 机械原理, 独立游戏]
+  bilibili_search: true
+  interval_hours: 6
+
+# ---- AI features (optional) -------------------------------------------------------------
+# Nothing below is needed for the charts and the dashboard.
+# With a model configured you also get: the daily AI opportunity brief, and Chinese
+# translations of overseas headlines.
+llm:
+  # openai    = any OpenAI-compatible API: OpenAI, DeepSeek, Moonshot/Kimi, Qwen (DashScope),
+  #             Zhipu, OpenRouter, SiliconFlow, and local servers (Ollama, LM Studio, vLLM)
+  # anthropic = Claude via the native Anthropic Messages API
+  provider: openai
+  # Empty = provider default (https://api.openai.com/v1 or https://api.anthropic.com).
+  # Examples:
+  #   DeepSeek:  https://api.deepseek.com/v1                 model: deepseek-chat
+  #   Qwen:      https://dashscope.aliyuncs.com/compatible-mode/v1   model: qwen-plus
+  #   Ollama:    http://localhost:11434/v1                   model: qwen2.5:14b   (no key needed)
+  base_url: ""
+  # Empty = provider default (gpt-5-mini / claude-opus-5-5).
+  model: ""
+  # Leave empty and put the key in .env instead (FENGXIANG_LLM_API_KEY, OPENAI_API_KEY or ANTHROPIC_API_KEY).
+  api_key: ""
+  # Output budget per request. Reasoning models (gpt-5, o-series, deepseek-reasoner...) need room to think.
+  max_tokens: 16000
+  timeout: 300
+  # Extra fields merged into every request body, e.g. {temperature: 0.3} or {reasoning_effort: minimal}
+  extra_body: {}
+
+brief:
+  # auto = on whenever a model is configured
+  enabled: auto
+  # zh = Simplified Chinese, en = English
+  language: zh
+  # Daily automatic brief at this local time while `run` is running. "" = only `python -m fengxiang brief`.
+  schedule: "18:00"
+  # Default: <data_dir>/briefs  (Markdown + HTML; also listed in the dashboard)
+  output_dir: ""
+  # How many follow-up searches the model may request before writing (0 = single call, cheapest).
+  dig_queries: 4
+  # Who you are and what you can make. The brief judges opportunities against this.
+  persona: |
+    一个用 AI 和剪辑软件做短视频的小团队，主要发抖音和 B站，没有真人出镜和实拍能力，账号还小，
+    所以特别看重“小号也能起量”的题材。不做时政、灾难事故、明星八卦本身。
+
+translate:
+  # Translate overseas headlines for the dashboard (each title once, cached). auto = when a model is configured.
+  enabled: auto
+  target: zh
+  batch: 30
+  max_per_round: 200
+
+web:
+  # 127.0.0.1 = only this computer. Use 0.0.0.0 to open it to your LAN (there is no login - be careful).
+  host: 127.0.0.1
+  port: 8765
+
+# ---- Login-based collection (optional, off by default) -----------------------------------
+plugins:
+  mediacrawler:
+    # Import search results / comments that YOU crawl with your own account using MediaCrawler
+    # (https://github.com/NanmiCoder/MediaCrawler, supports Douyin, Xiaohongshu, Bilibili, ...).
+    # Set its SAVE_DATA_OPTION to json (or jsonl) and point data_dir at its `data` folder.
+    enabled: false
+    data_dir: ""             # e.g. ../MediaCrawler/data
+    interval_minutes: 30
+    # Optional: a command run before each import. {keyword} is replaced by each watch keyword.
+    # Check the flags against your MediaCrawler version, e.g.:
+    #   python main.py --platform dy --lt qrcode --type search --keywords {keyword}
+    run_command: ""
+    run_cwd: ""              # e.g. ../MediaCrawler
+    run_timeout: 900

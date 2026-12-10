@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><!-- Bilibili cover images refuse foreign referrers -->
+<title>风向台 · Fengxiang</title>
+<style>
+:root{color-scheme:dark;
+ --page:#0c0c0d;--surf:#151517;--surf2:#1d1d20;--ink:#eeeeef;--ink2:#9a9aa1;--grid:#29292d;--axis:#47474d;
+ --accent:#ff7a3d;--up:#4cc76a;--down:#8a8a92;--warn:#f2b136;--crit:#e5484d;--link:#ffb08a}
+:root.light{color-scheme:light;
+ --page:#f4f3f0;--surf:#fff;--surf2:#f3f2ef;--ink:#18181a;--ink2:#67676d;--grid:#e6e4df;--axis:#c3c1bb;
+ --accent:#d9480f;--up:#148a3a;--down:#888;--link:#b4441f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:hover{color:var(--link)}
+.num{font-variant-numeric:tabular-nums}.muted{color:var(--ink2)}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--grid)}
+.top .in{max-width:1480px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px}.brand b{font-size:19px;letter-spacing:.08em}.brand small{font-size:11px;letter-spacing:.22em;color:var(--ink2)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+.stale .pulse{background:var(--axis);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.seg{display:inline-flex;background:var(--surf2);border:1px solid var(--grid);border-radius:9px;padding:2px}
+.seg button{all:unset;cursor:pointer;padding:4px 12px;border-radius:7px;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;color:var(--ink2);font-size:13.5px}
+.tabs button:hover{color:var(--ink);background:var(--surf2)}.tabs button.on{color:var(--ink);background:var(--surf2);font-weight:600}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.icon{all:unset;cursor:pointer;color:var(--ink2);font-size:12.5px;border:1px solid var(--grid);border-radius:7px;padding:3px 9px}
+main{max-width:1480px;margin:0 auto;padding:18px 22px 80px}
+section.page{display:none}section.page.on{display:block}
+.card{background:var(--surf);border:1px solid var(--grid);border-radius:12px;padding:16px 18px}
+h2{font-size:15.5px;margin:0 0 2px;font-weight:650}.sub{color:var(--ink2);font-size:12.5px;margin:0 0 12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:1000px){.hero{grid-template-columns:1fr}}
+.lead{padding:24px 26px 18px;display:flex;flex-direction:column;min-height:320px;position:relative;overflow:hidden}
+.lead:before{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%)}
+.kick{font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:650}
+.lead h1{font-size:clamp(28px,3.8vw,52px);line-height:1.15;margin:12px 0 6px;font-weight:800;letter-spacing:-.01em}
+.lead .trl{color:var(--ink2);font-size:15px;margin-bottom:6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13.5px;color:var(--ink2);margin:8px 0 12px}.facts b{color:var(--ink);font-size:20px;margin-right:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pill{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--grid);background:var(--surf2);border-radius:999px;padding:2px 10px;font-size:12.5px}
+.pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.next{margin-top:auto;display:grid;gap:1px}
+.next a{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:baseline;padding:5px 8px;margin:0 -8px;border-radius:6px;font-size:15px;font-weight:600}
+.next a:hover{background:var(--surf2)}.next a i{font-style:normal;color:var(--ink2);font-size:12.5px;font-weight:400}
+.next .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.next small{color:var(--ink2);font-weight:400;font-size:12px;white-space:nowrap}
+.side{display:grid;grid-template-rows:auto 1fr;gap:14px;min-height:0}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--surf);border:1px solid var(--grid);border-radius:12px;padding:11px 15px}.kpi b{display:block;font-size:28px;font-weight:750;line-height:1.2}.kpi span{font-size:12px;color:var(--ink2)}
+.tick{padding:13px 0 6px;display:flex;flex-direction:column;min-height:0;max-height:310px}.tick h2{padding:0 16px}
+.tick .list{overflow:auto;padding:0 6px}
+.tk{display:grid;grid-template-columns:44px 86px 1fr 34px;gap:8px;padding:5px 10px;border-radius:6px;font-size:13px;align-items:baseline}
+.tk:hover{background:var(--surf2)}.tk .t,.tk .b{color:var(--ink2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk .ti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .r{color:var(--accent);font-weight:700;text-align:right;font-size:12px}
+.mx{margin-bottom:14px;overflow-x:auto}
+.mxg{display:grid;gap:3px;align-items:center}
+.mxg .hd{font-size:11.5px;color:var(--ink2);text-align:center;padding-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mxg .hd.l{text-align:left}
+.row{display:contents;cursor:pointer}.row>div{height:32px;display:flex;align-items:center}
+.row .ix{color:var(--ink2);font-size:12px;justify-content:flex-end;padding-right:4px}
+.row .tt{font-size:14px;font-weight:560;gap:7px;min-width:0;padding-right:10px}
+.row .tt .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .tt .x small{color:var(--ink2);font-weight:400;margin-left:6px}
+.row:hover .tt{color:var(--link)}
+.cell{justify-content:center;border-radius:5px;font-size:12px;font-weight:650;color:var(--ink2)}
+.cell.on{color:#fff}
+.badge{font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;line-height:17px;flex:none}
+.badge.new{background:var(--accent);color:#fff}.badge.n{border:1px solid var(--axis);color:var(--ink2)}
+.up{color:var(--up);font-weight:650}.down{color:var(--down)}
+.row .sk svg{width:120px;height:26px}.row .ag{font-size:11.5px;color:var(--ink2);justify-content:flex-end}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:10px;flex-wrap:wrap}
+.legend .ramp{display:flex;gap:2px}.legend .ramp i{width:20px;height:11px;border-radius:3px;display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.col{padding:12px 6px 8px}
+.col h3{margin:0 10px 8px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.col h3 small{font-weight:400;color:var(--ink2);font-size:11.5px;white-space:nowrap}
+.col h3 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px}
+.it{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:4px 10px;border-radius:6px;font-size:13px;align-items:baseline;cursor:pointer}
+.it:hover{background:var(--surf2)}
+.it .r{color:var(--ink2);text-align:right}.it.top3 .r{color:var(--accent);font-weight:700}
+.it .ti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .ti small{color:var(--ink2);margin-left:6px}
+.it .d{font-size:11.5px;white-space:nowrap}
+.it.hit{box-shadow:inset 3px 0 0 var(--warn)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{all:unset;cursor:pointer;border:1px solid var(--grid);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--ink2);background:var(--surf)}
+.chip.on{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,var(--surf))}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.vid{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.vid .cv{aspect-ratio:16/9;background:var(--surf2) center/cover no-repeat;position:relative}
+.vid .cv b{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.66);color:#fff;border-radius:5px;padding:0 7px;font-size:12px}
+.vid .bd{padding:9px 12px 11px;display:flex;flex-direction:column;gap:4px}
+.vid .tl{font-size:13.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.vid .mt{font-size:12px;color:var(--ink2);display:flex;gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--ink2);font-weight:500;font-size:12px}
+.ok{color:var(--up)}.bad{color:var(--crit)}.off{color:var(--ink2)}
+.empty{padding:40px 20px;text-align:center;color:var(--ink2)}
+.empty code,.hint code{background:var(--surf2);border:1px solid var(--grid);border-radius:5px;padding:1px 6px;font-size:12.5px;color:var(--ink)}
+.hint{line-height:1.9}
+.brief{display:grid;grid-template-columns:260px 1fr;gap:14px}@media(max-width:900px){.brief{grid-template-columns:1fr}}
+.blist a{display:block;padding:8px 10px;border-radius:7px;font-size:13px}.blist a.on,.blist a:hover{background:var(--surf2)}
+.blist a small{display:block;color:var(--ink2);font-size:11.5px}
+iframe.bf{width:100%;height:78vh;border:1px solid var(--grid);border-radius:12px;background:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}.modal .card{width:min(720px,92vw)}
+.modal svg{width:100%;height:220px}
+.foot{max-width:1480px;margin:0 auto;padding:0 22px 40px;color:var(--ink2);font-size:12px}
+.foot a{color:var(--link)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brand"><b>风向台</b><small>FENGXIANG</small></div>
+  <span class="pill" id="demo" style="display:none;border-color:var(--warn);color:var(--warn)" data-i="demo">示例数据</span>
+  <span class="live" id="live"><span class="pulse"></span><span id="liveT">…</span></span>
+  <div class="seg" id="region"><button data-r="cn" class="on" data-i="cn">国内</button><button data-r="global" data-i="global">海外</button></div>
+  <nav class="tabs" id="tabs">
+    <button data-p="overview" class="on" data-i="t_overview">总览</button>
+    <button data-p="boards" data-i="t_boards">热榜</button>
+    <button data-p="video" data-i="t_video">B站视频</button>
+    <button data-p="music" data-i="t_music">音乐</button>
+    <button data-p="watch" data-i="t_watch">关注</button>
+    <button data-p="brief" data-i="t_brief">AI 简报</button>
+    <button data-p="status" data-i="t_status">状态</button>
+  </nav>
+  <div class="right"><button class="icon" id="lang">EN</button><button class="icon" id="theme">◐</button></div>
+</div></div>
+
+<main>
+<section class="page on" id="p-overview">
+  <div class="hero">
+    <div class="card lead" id="lead"><div class="empty" data-i="loading">加载中…</div></div>
+    <div class="side">
+      <div class="kpis" id="kpis"></div>
+      <div class="card tick"><h2 data-i="ticker">刚上榜</h2><p class="sub" style="padding:0 16px" data-i="ticker_sub">最近一小时第一次出现在榜上的</p><div class="list" id="ticker"></div></div>
+    </div>
+  </div>
+  <div class="card mx"><h2 data-i="matrix">跨平台热点矩阵</h2><p class="sub" data-i="matrix_sub">同一件事在不同平台的名次。颜色越深名次越高，点一行看 24 小时走势。</p><div id="matrix"></div>
+    <div class="legend"><span data-i="legend_hi">名次高</span><span class="ramp" id="ramp"></span><span data-i="legend_lo">名次低</span><span>·</span><span class="badge new">NEW</span><span data-i="legend_new">一小时内新出现</span></div>
+  </div>
+</section>
+
+<section class="page" id="p-boards"><div class="cols" id="boardCols"></div></section>
+
+<section class="page" id="p-video">
+  <div class="chips" id="vchips"></div>
+  <div class="vids" id="vlist"></div>
+</section>
+
+<section class="page" id="p-music">
+  <div class="card" style="margin-bottom:14px"><h2 data-i="music_cross">多个平台同时在涨的歌</h2><p class="sub" data-i="music_cross_sub">同时出现在 2 个以上平台的飙升榜 / 新歌榜</p><div id="mcross"></div></div>
+  <div class="cols" id="mcols"></div>
+</section>
+
+<section class="page" id="p-watch"><div id="watch"></div></section>
+<section class="page" id="p-brief"><div id="brief"></div></section>
+<section class="page" id="p-status"><div id="status"></div></section>
+</main>
+
+<div class="foot"><span data-i="foot">数据来自各平台公开榜单，仅供个人研究；热度是各平台自己的数，不同平台之间不能直接比较。</span>
+ · <a href="https://github.com/gujixuan12-rgb/fengxiang" target="_blank" rel="noopener">GitHub</a></div>
+
+<div class="modal" id="modal"><div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><h2 id="mTitle"></h2><button class="icon" id="mClose">×</button></div><p class="sub" id="mSub"></p><div id="mBody"></div></div></div>
+
+<script>
+const PAL = {douyin:"#fe2c55",weibo:"#ff8200",bilibili:"#00a1d6",kuaishou:"#ff4906",baidu:"#4e6ef2",toutiao:"#e8443a",zhihu:"#0a66ff",qqnews:"#3bb44a",
+  netease:"#e60026",qqmusic:"#31c27c",kugou:"#2ca2f9",google:"#4f8dff",x:"#c9d1dd",youtube:"#ff3b3b",wikipedia:"#b9c3d3",hackernews:"#ff8a1f"};
+const I18N = {
+ en:{cn:"China",global:"Global",t_overview:"Overview",t_boards:"Charts",t_video:"Bilibili",t_music:"Music",t_watch:"Watch",t_brief:"AI brief",t_status:"Status",
+  loading:"Loading…",ticker:"Just entered",ticker_sub:"First appeared on a chart in the last hour",matrix:"Cross-platform matrix",
+  matrix_sub:"The same story's rank on each platform. Darker = higher. Click a row for its 24h history.",legend_hi:"higher",legend_lo:"lower",legend_new:"new in the last hour",
+  music_cross:"Songs rising on several platforms",music_cross_sub:"On rising/new charts of 2+ platforms",
+  live:'Collecting',idle:'Collector not running',k1:'Items on charts now',k2:'Hot on 3+ platforms',k3:'New in the last hour',k4:'Topic charts',k4g:'Overseas sources',nodata:'No data yet. Run',lead:'#1 across China right now',leadg:'Top story overseas right now',f1:'sources at once',f3:'first seen',src:'sources',noticker:'Needs ~15 minutes of history',topic:'Topic',trend8:'8h trend',first:'First',open:'Open original',nohist:'Not enough history yet',rankhist:'Rank over the last 24h (higher is better)',pts:'samples',novideo:'No Bilibili chart data yet (is the cn_video group on?)',song:'Song',where:'Charts',nomusic:'No cross-platform songs yet',w_none:'No watch keywords yet',w_how:'Add the words you care about to config.yaml and restart `run`:',w_what:'Watch keywords are highlighted on every chart, searched on Bilibili every few hours, and prioritised in the AI brief.',w_hits:'Watch keywords on charts (48h)',board:'Chart',title:'Title',best:'Best',when:'When',w_nohit:'No chart hits in 48h',w_vids:'Bilibili search results (newest first)',plays:'Plays',likes:'Likes',pub:'Published',w_novid:'No results yet (searched a few minutes after `run` starts)',b_none:'No brief yet',b_off:'AI brief is off',b_run:'Run',b_run2:'to write one now, or keep `run` running and one is written daily at',b_run3:'.',b_how:'Put an LLM key in .env (OpenAI / Claude / DeepSeek / Qwen ... or a local Ollama) and a daily opportunity brief is written from the charts:',b_more:'See README: AI features.',s_bg:'Collector',ago:'ago',s_off:'not running (python -m fengxiang run)',s_ok:'sources healthy',s_nollm:'No LLM configured (optional)',s_mc:'Login-based plugin (MediaCrawler)',source:'Source',type:'Type',every:'Every',lastok:'Last ok',items:'Items',err:'Error',works:'Works stored',
+  demo:"Demo data",
+  foot:"Data from public charts of each platform, for personal research only. Heat numbers are each platform's own and are not comparable across platforms."},
+ zh:{}
+};
+let LANG = localStorage.getItem("fx-lang") || "zh", REGION = localStorage.getItem("fx-region") || "cn", PAGE = "overview";
+const T = (k, zh) => (LANG === "en" && I18N.en[k]) || zh;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtN = n => n == null ? "" : LANG === "en" ? (n >= 1e9 ? (n/1e9).toFixed(1)+"B" : n >= 1e6 ? (n/1e6).toFixed(1)+"M" : n >= 1e3 ? (n/1e3).toFixed(1)+"K" : n)
+  : (n >= 1e8 ? (n/1e8).toFixed(1)+"亿" : n >= 1e4 ? (n/1e4).toFixed(1)+"万" : n);
+const hm = t => { const d = new Date(t*1000); return d.toTimeString().slice(0,5); };
+const ago = s => s == null ? "—" : s < 90 ? `${s}s` : s < 5400 ? `${Math.round(s/60)}m` : s < 172800 ? `${(s/3600).toFixed(1)}h` : `${Math.round(s/86400)}d`;
+const api = p => fetch(p).then(r => r.json());
+const ttl = (title, tr) => tr && tr !== title ? `${esc(tr)}<small>${esc(title)}</small>` : esc(title);
+const ttlMain = (title, tr) => esc(tr && LANG === "zh" ? tr : title);
+const delta = (d, isNew) => isNew ? '<span class="badge new">NEW</span>' : d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : "";
+function cellColor(rank){ const a = Math.max(.14, 1 - (rank-1)/30); return `color-mix(in srgb, var(--accent) ${Math.round(a*100)}%, var(--surf2))`; }
+function spark(pts, w=120, h=26){
+  if (!pts || pts.length < 2) return "";
+  const ts = pts.map(p=>p[0]), rs = pts.map(p=>p[1]); const t0 = Math.min(...ts), t1 = Math.max(...ts), rMax = Math.max(...rs, 10);
+  const xy = pts.map(p => `${((p[0]-t0)/Math.max(t1-t0,1)*(w-4)+2).toFixed(1)},${((p[1]-1)/(rMax-1||1)*(h-4)+2).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${xy}"/></svg>`;
+}
+function applyI18n(){
+  document.querySelectorAll("[data-i]").forEach(el => { const k = el.dataset.i; if (!el.dataset.zh) el.dataset.zh = el.innerHTML; el.innerHTML = LANG === "en" && I18N.en[k] ? I18N.en[k] : el.dataset.zh; });
+  $("#lang").textContent = LANG === "en" ? "中文" : "EN"; document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
+}
+// ---------------- overview ----------------
+let OV = null;
+async function loadOverview(){
+  const d = await api(`/api/overview?region=${REGION}`); OV = d;
+  const k = d.kpi;
+  $("#kpis").innerHTML = [
+    [k.on_boards, T("k1","此刻在榜条目")], [k.multi, T("k2","3 个以上平台都在热")],
+    [k.new_hour, T("k3","近 1 小时新上榜")], [k.boards, REGION==="cn" ? T("k4","话题榜") : T("k4g","海外来源")]
+  ].map(([v,l]) => `<div class="kpi"><b class="num">${v ?? 0}</b><span>${l}</span></div>`).join("");
+  const cs = d.clusters;
+  if (!cs.length){
+    $("#lead").innerHTML = `<div class="empty">${T("nodata","还没有数据。先运行")} <code>python -m fengxiang collect</code></div>`;
+  } else {
+    const c = cs[0], cells = Object.entries(c.cells).sort((a,b)=>a[1].rank-b[1].rank);
+    const nm = Object.fromEntries(d.columns.map(x=>[x.key,x.name]));
+    $("#lead").innerHTML = `<div class="kick">${REGION==="cn" ? T("lead","此刻全网第一") : T("leadg","此刻海外最热")}</div>
+      <h1>${ttlMain(c.title, c.tr)}</h1>${c.tr && LANG==="zh" ? `<div class="trl">${esc(c.title)}</div>` : ""}
+      <div class="facts"><span><b>${c.n}</b>${T("f1","个来源同时在榜")}</span><span><b>#${c.best}</b>${esc(c.best_board)}</span><span><b>${hm(c.first_seen)}</b>${T("f3","首次上榜")}</span></div>
+      <div class="pills">${cells.map(([k,v]) => `<a class="pill" href="${esc(v.url)}" target="_blank" rel="noopener"><i style="background:${PAL[platOf(k)]||"var(--accent)"}"></i>${esc(nm[k]||k)} <b>#${v.rank}</b></a>`).join("")}</div>
+      <div class="next">${cs.slice(1,7).map((x,i) => `<a href="${esc(Object.values(x.cells)[0].url)}" target="_blank" rel="noopener"><i>${i+2}</i><span class="t">${ttlMain(x.title,x.tr)}</span><small>${x.n} ${T("src","个来源")} · #${x.best} ${esc(x.best_board)}</small></a>`).join("")}</div>`;
+  }
+  $("#ticker").innerHTML = d.ticker.length ? d.ticker.map(t => `<a class="tk" href="${esc(t.url)}" target="_blank" rel="noopener"><span class="t">${hm(t.t)}</span><span class="b">${esc(t.board)}</span><span class="ti">${ttlMain(t.title,t.tr)}</span><span class="r">#${t.rank}</span></a>`).join("")
+    : `<div class="empty" style="padding:18px">${T("noticker","需要积累约 15 分钟以上的历史")}</div>`;
+  renderMatrix(d);
+}
+let BOARD_PLAT = {};
+const platOf = k => BOARD_PLAT[k] || k.split("_")[0];
+function renderMatrix(d){
+  const cols = d.columns, n = cols.length;
+  const grid = `grid-template-columns:24px minmax(220px,1fr) repeat(${n},48px) 124px 56px;min-width:${420+n*51}px`;
+  let h = `<div class="mxg" style="${grid}"><div class="hd"></div><div class="hd l">${T("topic","话题")}</div>` +
+    cols.map(c => `<div class="hd" title="${esc(c.name)}">${esc(shortName(c.name))}</div>`).join("") + `<div class="hd">${T("trend8","8 小时走势")}</div><div class="hd">${T("first","首次")}</div>`;
+  d.clusters.forEach((c,i) => {
+    h += `<div class="row" data-i="${i}"><div class="ix">${i+1}</div><div class="tt">${c.new?'<span class="badge new">NEW</span>':''}<span class="x">${ttl(c.title, LANG==="zh"?c.tr:null)}</span>${delta(c.delta,false)}</div>` +
+      cols.map(col => { const v = c.cells[col.key]; return v ? `<div class="cell on" style="background:${cellColor(v.rank)}">${v.rank}</div>` : `<div class="cell"></div>`; }).join("") +
+      `<div class="sk">${spark(c.spark)}</div><div class="ag">${hm(c.first_seen)}</div></div>`;
+  });
+  $("#matrix").innerHTML = d.clusters.length ? h + "</div>" : "";
+  $("#ramp").innerHTML = [1,5,10,20,30].map(r=>`<i style="background:${cellColor(r)}"></i>`).join("");
+  document.querySelectorAll("#matrix .row").forEach(el => el.onclick = () => {
+    const c = d.clusters[+el.dataset.i]; const [k,v] = Object.entries(c.cells).sort((a,b)=>a[1].rank-b[1].rank)[0];
+    showHistory(k, v.item, c.tr && LANG==="zh" ? c.tr : c.title, Object.entries(c.cells).map(([kk,vv]) => `${cols.find(x=>x.key===kk)?.name||kk} #${vv.rank}`).join(" · "));
+  });
+}
+const shortName = s => s.replace(/(热榜|热搜|热门|排行)$/,"").replace(/^Google /,"G·").slice(0,6);
+// ---------------- charts ----------------
+async function loadBoards(target, region, kind, limit, hits){
+  const d = await api(`/api/boards?region=${region}` + (kind ? `&kind=${kind}` : ""));
+  d.boards.forEach(b => BOARD_PLAT[b.key] = b.platform);
+  $(target).innerHTML = d.boards.length ? d.boards.map(b => `<div class="card col"><h3><span><span class="dot" style="background:${PAL[b.platform]||"var(--accent)"}"></span>${esc(b.name)}</span><small>${b.captured_at?hm(b.captured_at):""} · ${b.items.length}</small></h3>` +
+    b.items.slice(0, limit).map(it => `<div class="it ${it.rank<=3?"top3":""} ${hits && hits.test(it.title)?"hit":""}" data-b="${esc(b.key)}" data-k="${esc(it.item)}" data-t="${esc(it.tr||it.title)}" data-u="${esc(it.url||"")}"><span class="r num">${it.rank}</span>` +
+      `<span class="ti" title="${esc(it.title)}">${ttl(it.title, LANG==="zh"?it.tr:null)}</span><span class="d">${delta(it.delta, it.new)} <span class="muted num">${b.kind==="media"?"":fmtN(it.heat)}</span></span></div>`).join("") + `</div>`).join("")
+    : `<div class="empty card">${T("nodata","还没有数据。先运行")} <code>python -m fengxiang collect</code></div>`;
+  document.querySelectorAll(`${target} .it`).forEach(el => el.onclick = e => {
+    if (e.metaKey || e.ctrlKey) { if (el.dataset.u) window.open(el.dataset.u, "_blank"); return; }
+    showHistory(el.dataset.b, el.dataset.k, el.dataset.t, "", el.dataset.u);
+  });
+}
+async function showHistory(board, item, title, sub, url){
+  const d = await api(`/api/history?board=${encodeURIComponent(board)}&item=${encodeURIComponent(item)}`);
+  $("#mTitle").textContent = title; $("#mSub").innerHTML = esc(sub || "") + (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">${T("open","打开原页面")} ↗</a>` : "");
+  const p = d.pts; let svg = `<div class="empty">${T("nohist","历史还不够")}</div>`;
+  if (p.length > 1) {
+    const W=680,H=200,t0=p[0][0],t1=p[p.length-1][0],rM=Math.max(...p.map(x=>x[1]),10);
+    const X=t=>30+(t-t0)/Math.max(t1-t0,1)*(W-40), Y=r=>10+(r-1)/(rM-1)*(H-30);
+    svg = `<svg viewBox="0 0 ${W} ${H}"><text x="2" y="14" fill="var(--ink2)" font-size="11">#1</text><text x="2" y="${H-20}" fill="var(--ink2)" font-size="11">#${rM}</text>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${p.map(x=>`${X(x[0]).toFixed(1)},${Y(x[1]).toFixed(1)}`).join(" ")}"/>
+      <text x="30" y="${H-4}" fill="var(--ink2)" font-size="11">${hm(t0)}</text><text x="${W-10}" y="${H-4}" fill="var(--ink2)" font-size="11" text-anchor="end">${hm(t1)}</text></svg>
+      <p class="sub">${T("rankhist","过去 24 小时名次（越靠上越高）")} · ${p.length} ${T("pts","次采样")}</p>`;
+  }
+  $("#mBody").innerHTML = svg; $("#modal").classList.add("on");
+}
+// ---------------- video ----------------
+let VKEY = null, VDATA = null;
+async function loadVideo(){
+  VDATA = await api(`/api/boards?region=cn&kind=video`);
+  if (!VDATA.boards.length) { $("#vlist").innerHTML = `<div class="empty card">${T("novideo","B站视频榜还没有数据（cn_video 组是否开启？）")}</div>`; $("#vchips").innerHTML=""; return; }
+  if (!VKEY || !VDATA.boards.find(b=>b.key===VKEY)) VKEY = VDATA.boards[0].key;
+  $("#vchips").innerHTML = VDATA.boards.map(b => `<button class="chip ${b.key===VKEY?"on":""}" data-k="${b.key}">${esc(b.name.replace(/^B站/,""))}</button>`).join("");
+  document.querySelectorAll("#vchips .chip").forEach(el => el.onclick = () => { VKEY = el.dataset.k; loadVideo(); });
+  const b = VDATA.boards.find(x=>x.key===VKEY);
+  $("#vlist").innerHTML = b.items.slice(0,48).map(it => { const e = it.extra||{}; const cover = !e.cover ? "" : /hdslb\.com/.test(e.cover) ? String(e.cover).replace(/^http:/,"https:")+"@320w_180h_1c.webp" : String(e.cover);
+    return `<a class="card vid" href="${esc(it.url)}" target="_blank" rel="noopener"><div class="cv" style="${cover?`background-image:url('${esc(cover)}')`:""}"><b>#${it.rank}</b></div>
+    <div class="bd"><div class="tl">${esc(it.title)}</div><div class="mt"><span>${esc(e.up||"")}</span><span>▶ ${fmtN(it.heat)}</span><span>♥ ${fmtN(e.likes)}</span>${e.zone?`<span>${esc(e.zone)}</span>`:""} ${delta(it.delta,it.new)}</div></div></a>`; }).join("");
+}
+// ---------------- music ----------------
+async function loadMusic(){
+  const d = await api("/api/music");
+  $("#mcross").innerHTML = d.cross.length ? `<table><tr><th>${T("song","歌曲")}</th><th>${T("where","在哪些榜")}</th></tr>` + d.cross.map(s => `<tr><td>${esc(s.title)}</td><td class="muted">${s.at.map(a=>`${esc(a.board)} #${a.rank}`).join(" · ")}</td></tr>`).join("") + "</table>"
+    : `<div class="empty">${T("nomusic","还没有跨平台的歌")}</div>`;
+  await loadBoards("#mcols", "cn", "music", 30);
+}
+// ---------------- watch ----------------
+async function loadWatch(){
+  const d = await api("/api/watch");
+  if (!d.keywords.length) { $("#watch").innerHTML = `<div class="card hint"><h2>${T("w_none","还没有设置关注词")}</h2><p class="sub">${T("w_how","在 config.yaml 里写上你关心的词，重启 run 即可：")}</p><code>watch:<br>&nbsp;&nbsp;keywords: [AI动画, 机械原理]</code><p class="sub" style="margin-top:12px">${T("w_what","关注词会在所有榜单上高亮、每隔几小时在 B站搜索一次，并在 AI 简报里优先考虑。")}</p></div>`; return; }
+  const hits = d.hits.map(h => `<tr><td><span class="pill">${esc(h.keyword)}</span></td><td>${esc(h.board)}</td><td><a href="${esc(h.url||"#")}" target="_blank" rel="noopener">${esc(h.title)}</a></td><td class="num">#${h.best}</td><td class="muted">${hm(h.first)}–${hm(h.last)}</td></tr>`).join("");
+  const vids = d.videos.map(v => `<tr><td><span class="pill">${esc(v.kw)}</span></td><td><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a><div class="muted">${esc(v.nickname||"")}</div></td><td class="num">${fmtN(v.plays)}</td><td class="num">${fmtN(v.likes)}</td><td class="muted">${v.published_at?new Date(v.published_at*1000).toISOString().slice(0,10):""}</td></tr>`).join("");
+  $("#watch").innerHTML = `<div class="card" style="margin-bottom:14px"><h2>${T("w_hits","关注词上榜情况（48 小时）")}</h2><p class="sub">${d.keywords.map(esc).join(" · ")}</p>${hits?`<table><tr><th></th><th>${T("board","榜单")}</th><th>${T("title","标题")}</th><th>${T("best","最高")}</th><th>${T("when","时间")}</th></tr>${hits}</table>`:`<div class="empty">${T("w_nohit","48 小时内没有上榜")}</div>`}</div>
+   <div class="card"><h2>${T("w_vids","B站搜索结果（按发布时间）")}</h2>${vids?`<table><tr><th></th><th>${T("title","标题")}</th><th>${T("plays","播放")}</th><th>${T("likes","点赞")}</th><th>${T("pub","发布")}</th></tr>${vids}</table>`:`<div class="empty">${T("w_novid","还没有搜索结果（run 启动后几分钟内会搜）")}</div>`}</div>`;
+}
+// ---------------- brief ----------------
+let BID = null;
+async function loadBrief(){
+  const d = await api("/api/briefs");
+  if (!d.briefs.length) {
+    $("#brief").innerHTML = `<div class="card hint"><h2>${d.llm ? T("b_none","还没有简报") : T("b_off","AI 简报未开启")}</h2>
+     ${d.llm ? `<p>${T("b_run","运行")} <code>python -m fengxiang brief</code> ${T("b_run2","马上写一份；或保持 run 运行，每天")} ${esc(d.schedule||"—")} ${T("b_run3","自动写。")}</p>${d.last_error?`<p class="bad">${esc(d.last_error)}</p>`:""}`
+     : `<p>${T("b_how","在 .env 里填一个大模型的 key（OpenAI / Claude / DeepSeek / 通义千问……，或本地 Ollama），就会每天根据热榜写一份商机简报：")}</p><code>FENGXIANG_LLM_API_KEY=sk-...</code><p class="sub" style="margin-top:10px">${T("b_more","详见 README「接大模型」。")}</p>`}</div>`; return; }
+  if (!BID || !d.briefs.find(b=>b.brief_id===BID)) BID = d.briefs[0].brief_id;
+  $("#brief").innerHTML = `<div class="brief"><div class="card blist">${d.briefs.map(b => `<a href="#" data-b="${b.brief_id}" class="${b.brief_id===BID?"on":""}">${esc(b.title)}<small>${new Date(b.created_at*1000).toLocaleString()} · ${esc((b.model||"").split(" · ").slice(0,2).join(" · "))}</small></a>`).join("")}</div>
+    <iframe class="bf" src="/briefs/${BID}" title="brief"></iframe></div>`;
+  document.querySelectorAll(".blist a").forEach(a => a.onclick = e => { e.preventDefault(); BID = +a.dataset.b; loadBrief(); });
+}
+// ---------------- status ----------------
+async function loadStatus(){
+  const d = await api("/api/status");
+  const rows = d.sources.filter(s => s.enabled || s.last_ok).map(s => `<tr><td class="${!s.enabled?"off":s.fails?"bad":s.last_ok?"ok":"off"}">${!s.enabled?"off":s.fails?"✕":s.last_ok?"●":"…"}</td><td>${esc(LANG==="en"?s.name_en:s.name)}<div class="muted">${esc(s.key)}</div></td><td>${s.region}/${s.kind}</td><td class="num">${Math.round(s.interval/60)}m</td><td class="num">${s.last_ok?ago(d.now-s.last_ok):"—"}</td><td class="num">${s.last_n??""}</td><td class="muted">${esc((s.last_err||"").slice(0,120))}</td></tr>`).join("");
+  const hb = d.heartbeat ? d.now - d.heartbeat : null;
+  $("#status").innerHTML = `<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+    <div class="kpi"><b>${hb!=null&&hb<300?"●":"○"}</b><span>${T("s_bg","后台采集")} ${hb!=null?ago(hb)+" "+T("ago","前"):T("s_off","未运行（python -m fengxiang run）")}</span></div>
+    <div class="kpi"><b>${d.sources.filter(s=>s.enabled&&s.last_ok&&!s.fails).length}/${d.sources.filter(s=>s.enabled).length}</b><span>${T("s_ok","来源正常")}</span></div>
+    <div class="kpi"><b>${d.llm.available?"AI ●":"AI ○"}</b><span>${esc(d.llm.describe||T("s_nollm","未配置大模型（可选）"))}</span></div>
+    <div class="kpi"><b>${d.plugins.mediacrawler?"●":"○"}</b><span>${T("s_mc","登录态采集插件 MediaCrawler")}</span></div></div>
+    <div class="card"><table><tr><th></th><th>${T("source","来源")}</th><th>${T("type","类型")}</th><th>${T("every","间隔")}</th><th>${T("lastok","上次成功")}</th><th>${T("items","条数")}</th><th>${T("err","错误")}</th></tr>${rows}</table></div>
+    <p class="sub" style="margin-top:10px">fengxiang ${esc(d.version)} · ${T("works","作品库")}: ${Object.entries(d.works).map(([k,v])=>`${k} ${v}`).join(" · ")||"0"}</p>`;
+}
+// ---------------- shell ----------------
+async function updateLive(){
+  const d = await api("/api/status"); const hb = d.heartbeat ? d.now - d.heartbeat : null;
+  $("#live").classList.toggle("stale", !(hb != null && hb < 300));
+  $("#liveT").textContent = hb != null && hb < 300 ? T("live", "采集中") + " · " + hm(d.now) : T("idle", "后台未运行");
+  $("#demo").style.display = d.demo ? "" : "none";
+}
+async function refresh(){
+  updateLive().catch(()=>{});
+  try {
+    if (PAGE === "overview") await loadOverview();
+    else if (PAGE === "boards") await loadBoards("#boardCols", REGION, null, 50, await watchRe());
+    else if (PAGE === "video") await loadVideo();
+    else if (PAGE === "music") await loadMusic();
+    else if (PAGE === "watch") await loadWatch();
+    else if (PAGE === "brief") await loadBrief();
+    else if (PAGE === "status") await loadStatus();
+  } catch (e) { console.error(e); }
+}
+let WRE;
+async function watchRe(){
+  if (WRE !== undefined) return WRE;
+  const d = await api("/api/status"); const k = (d.watch||[]).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  return WRE = k.length ? new RegExp(k.join("|"), "i") : null;
+}
+function show(p){
+  PAGE = p; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll("section.page").forEach(s => s.classList.toggle("on", s.id === "p-"+p));
+  $("#region").style.visibility = ["overview","boards"].includes(p) ? "visible" : "hidden";
+  history.replaceState(null, "", "#"+p); refresh();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.p));
+document.querySelectorAll("#region button").forEach(b => b.onclick = () => { REGION = b.dataset.r; localStorage.setItem("fx-region", REGION);
+  document.querySelectorAll("#region button").forEach(x => x.classList.toggle("on", x === b)); refresh(); });
+document.querySelectorAll("#region button").forEach(x => x.classList.toggle("on", x.dataset.r === REGION));
+$("#mClose").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("on"); });
+$("#lang").onclick = () => { LANG = LANG === "en" ? "zh" : "en"; localStorage.setItem("fx-lang", LANG); applyI18n(); refresh(); };
+const th = localStorage.getItem("fx-theme"); if (th === "light") document.documentElement.classList.add("light");
+$("#theme").onclick = () => { const l = document.documentElement.classList.toggle("light"); localStorage.setItem("fx-theme", l ? "light" : "dark"); };
+api(`/api/boards?region=cn`).then(d => d.boards.forEach(b => BOARD_PLAT[b.key] = b.platform)).catch(()=>{});
+api(`/api/boards?region=global`).then(d => d.boards.forEach(b => BOARD_PLAT[b.key] = b.platform)).catch(()=>{});
+applyI18n();
+const PAGES = ["overview","boards","video","music","watch","brief","status"];
+const h0 = (location.hash||"").slice(1); show(PAGES.includes(h0) ? h0 : "overview");
+setInterval(() => { if (!document.hidden && !$("#modal").classList.contains("on")) refresh(); }, 20000);
+</script>
+</body>
+</html>

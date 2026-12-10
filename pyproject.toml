@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fengxiang"
+version = "0.1.0"
+description = "风向台 Fengxiang: self-hosted trending-topics radar for content creators (Douyin, Weibo, Bilibili, Zhihu, music charts, overseas trends) with optional AI briefs"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["pyyaml>=5.4", "tzdata"]
+keywords = ["trending", "hot-search", "douyin", "bilibili", "weibo", "market-research", "llm", "dashboard"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/gujixuan12-rgb/fengxiang"
+Demo = "https://nuomii.top/fengxiang/"
+
+[project.scripts]
+fengxiang = "fengxiang.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fengxiang*"]
+
+[tool.setuptools.package-data]
+fengxiang = ["templates/*", "web/static/*"]

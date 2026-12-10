@@ -1,0 +1,23 @@
+# local config and secrets
+config.yaml
+config.yml
+.env
+# data (database, briefs, logs)
+data/
+*.db
+*.db-wal
+*.db-shm
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+node_modules/
