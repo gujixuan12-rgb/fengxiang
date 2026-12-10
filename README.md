@@ -62,7 +62,7 @@ python -m fengxiang init         # 生成 config.yaml 和 .env
 | 提供方 | `llm.provider` | `llm.base_url` | `llm.model`（示例） | `.env` |
 | --- | --- | --- | --- | --- |
 | OpenAI | `openai` | 留空 | 留空（默认 `gpt-5-mini`） | `OPENAI_API_KEY=` |
-| Claude（Anthropic 原生接口） | `anthropic` | 留空 | 留空（默认 `claude-opus-5-5`） | `ANTHROPIC_API_KEY=` |
+| Claude（Anthropic 原生接口） | `anthropic` | 留空 | 留空（默认 `claude-sonnet-5-5`） | `ANTHROPIC_API_KEY=` |
 | DeepSeek | `openai` | `https://api.deepseek.com/v1` | `deepseek-chat` | `FENGXIANG_LLM_API_KEY=` |
 | 通义千问 | `openai` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` | `FENGXIANG_LLM_API_KEY=` |
 | OpenRouter / 硅基流动 / Kimi / 智谱… | `openai` | 各家的 OpenAI 兼容地址 | 各家模型名 | `FENGXIANG_LLM_API_KEY=` |

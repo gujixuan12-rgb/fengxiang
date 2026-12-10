@@ -11,7 +11,7 @@ import urllib.request
 
 DEFAULTS = {
     "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-5-mini", "env": "OPENAI_API_KEY"},
-    "anthropic": {"base_url": "https://api.anthropic.com", "model": "claude-opus-5-5", "env": "ANTHROPIC_API_KEY"},
+    "anthropic": {"base_url": "https://api.anthropic.com", "model": "claude-sonnet-5-5", "env": "ANTHROPIC_API_KEY"},
 }
 
 

@@ -65,7 +65,7 @@ llm:
   #   Qwen:      https://dashscope.aliyuncs.com/compatible-mode/v1   model: qwen-plus
   #   Ollama:    http://localhost:11434/v1                   model: qwen2.5:14b   (no key needed)
   base_url: ""
-  # Empty = provider default (gpt-5-mini / claude-opus-5-5).
+  # Empty = provider default (gpt-5-mini / claude-sonnet-5-5).
   model: ""
   # Leave empty and put the key in .env instead (FENGXIANG_LLM_API_KEY, OPENAI_API_KEY or ANTHROPIC_API_KEY).
   api_key: ""
