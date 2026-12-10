@@ -187,7 +187,7 @@ class App:
             en = {s.key for s in sources.enabled(self.cfg)}
             meta = analysis.source_meta()
             rows = []
-            for b in con.execute("SELECT * FROM boards ORDER BY region, kind, rowid"):
+            for b in con.execute("SELECT * FROM boards ORDER BY region, rowid"):
                 s = meta.get(b["board_key"])
                 rows.append({"key": b["board_key"], "name": b["name"], "name_en": s.name_en if s else b["name"],
                              "kind": b["kind"], "region": b["region"], "enabled": b["board_key"] in en,

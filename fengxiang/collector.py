@@ -233,7 +233,7 @@ class Loop:
 def status_rows(con, cfg):
     en = {s.key for s in sources.enabled(cfg)}
     rows = []
-    for b in con.execute("SELECT * FROM boards ORDER BY region, kind, rowid"):
+    for b in con.execute("SELECT * FROM boards ORDER BY region, rowid"):
         rows.append(dict(b, enabled=b["board_key"] in en,
                          last_ok_text=fmt(b["last_ok"], "%m-%d %H:%M") if b["last_ok"] else "never"))
     return rows
